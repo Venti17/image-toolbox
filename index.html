@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>图片工具箱 - 纯本地浏览器图片处理</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- 顶部标题栏 -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" ry="3"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </div>
+        <div>
+          <h1 class="site-title">图片工具箱</h1>
+          <p class="site-subtitle">压缩、改尺寸、格式互转、拼长图、加水印 —— 所有处理均在浏览器本地完成，图片绝不上传服务器</p>
+        </div>
+      </div>
+      <div class="privacy-badge" title="所有计算均在您的设备浏览器中通过 Canvas API 完成">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          <polyline points="9 12 11 14 15 10"></polyline>
+        </svg>
+        <span>纯本地处理 · 零上传</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- 功能页签导航 -->
+    <nav class="tab-nav" role="tablist" aria-label="图片处理功能">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-compress" id="tab-compress" data-tab="compress">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="4 14 10 14 10 20"></polyline>
+          <polyline points="20 10 14 10 14 4"></polyline>
+          <line x1="14" y1="10" x2="21" y2="3"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <span>图片压缩</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-resize" id="tab-resize" data-tab="resize">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+        <span>改尺寸</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-convert" id="tab-convert" data-tab="convert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="17 1 21 5 17 9"></polyline>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+          <polyline points="7 23 3 19 7 15"></polyline>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+        </svg>
+        <span>格式互转</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-stitch" id="tab-stitch" data-tab="stitch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="18" height="7" rx="1"></rect>
+        </svg>
+        <span>拼长图</span>
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-watermark" id="tab-watermark" data-tab="watermark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+        </svg>
+        <span>加水印</span>
+      </button>
+    </nav>
+
+    <!-- ==================== 1. 图片压缩 ==================== -->
+    <section class="tool-panel active" id="panel-compress" role="tabpanel" aria-labelledby="tab-compress">
+      <div class="panel-header">
+        <h2>图片压缩</h2>
+        <p class="panel-desc">调节压缩质量与最长边尺寸，显著减小文件体积，实时查看压缩率。</p>
+      </div>
+
+      <div class="dropzone" id="compress-dropzone" tabindex="0" role="button" aria-label="上传图片进行压缩">
+        <input type="file" id="compress-input" accept="image/*" hidden>
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="dropzone-title">拖拽图片到此处，或 <span>点击选择文件</span></p>
+        <p class="dropzone-hint">支持 JPG、PNG、WebP、GIF 等常见图片格式</p>
+      </div>
+
+      <div class="workspace hidden" id="compress-workspace">
+        <div class="controls-card">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="compress-quality">压缩质量</label>
+              <span class="value-badge" id="compress-quality-value">80%</span>
+            </div>
+            <input type="range" id="compress-quality" min="10" max="100" step="1" value="80">
+            <div class="range-ticks">
+              <span>10（最小体积）</span>
+              <span>100（最高画质）</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="compress-max-side">最长边限制</label>
+            <select id="compress-max-side">
+              <option value="0">不限制（保持原尺寸）</option>
+              <option value="1920" selected>1920 px（推荐）</option>
+              <option value="1280">1280 px</option>
+              <option value="800">800 px</option>
+              <option value="custom">自定义像素...</option>
+            </select>
+            <div class="inline-input-row hidden" id="compress-custom-side-wrap">
+              <input type="number" id="compress-custom-side" min="100" max="10000" value="1600" placeholder="输入最长边像素">
+              <span class="unit">px</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="compress-format">输出格式</label>
+            <select id="compress-format">
+              <option value="image/jpeg" selected>JPG（通用有损压缩）</option>
+              <option value="image/webp">WebP（体积更小，支持透明）</option>
+            </select>
+            <p class="field-hint">选择 JPG 时透明背景会自动填充为白色。</p>
+          </div>
+
+          <!-- 压缩数据统计 -->
+          <div class="stats-grid" aria-live="polite">
+            <div class="stat-item">
+              <span class="stat-label">原图大小</span>
+              <strong class="stat-value" id="compress-orig-size">-</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">压缩后大小</span>
+              <strong class="stat-value" id="compress-new-size">-</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">压缩率</span>
+              <strong class="stat-value accent" id="compress-ratio">-</strong>
+            </div>
+          </div>
+          <p class="meta-line" id="compress-dimensions"></p>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary" id="compress-download" disabled>下载压缩图</button>
+            <button type="button" class="btn btn-secondary" id="compress-reupload">更换图片</button>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-title">压缩效果预览</span>
+            <span class="status-tag" id="compress-status">就绪</span>
+          </div>
+          <div class="preview-stage checkerboard">
+            <img id="compress-preview-img" alt="压缩后图片预览">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 改尺寸 ==================== -->
+    <section class="tool-panel" id="panel-resize" role="tabpanel" aria-labelledby="tab-resize">
+      <div class="panel-header">
+        <h2>改尺寸</h2>
+        <p class="panel-desc">按像素宽高精准修改（支持锁定宽高比），或按百分比快速等比缩放。</p>
+      </div>
+
+      <div class="dropzone" id="resize-dropzone" tabindex="0" role="button" aria-label="上传图片进行改尺寸">
+        <input type="file" id="resize-input" accept="image/*" hidden>
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="dropzone-title">拖拽图片到此处，或 <span>点击选择文件</span></p>
+        <p class="dropzone-hint">支持 JPG、PNG、WebP 等格式，输出保持原始格式</p>
+      </div>
+
+      <div class="workspace hidden" id="resize-workspace">
+        <div class="controls-card">
+          <div class="control-group">
+            <label>缩放模式</label>
+            <div class="segmented-control" role="radiogroup" aria-label="改尺寸模式">
+              <button type="button" class="seg-btn active" data-resize-mode="pixel">按像素宽高</button>
+              <button type="button" class="seg-btn" data-resize-mode="percent">按百分比缩放</button>
+            </div>
+          </div>
+
+          <!-- 按像素模式 -->
+          <div id="resize-pixel-controls">
+            <div class="dimension-inputs">
+              <div class="control-group">
+                <label for="resize-width">宽度 (px)</label>
+                <input type="number" id="resize-width" min="1" max="12000" value="800">
+              </div>
+              <button type="button" class="lock-btn active" id="resize-lock-btn" title="锁定宽高比" aria-pressed="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </button>
+              <div class="control-group">
+                <label for="resize-height">高度 (px)</label>
+                <input type="number" id="resize-height" min="1" max="12000" value="600">
+              </div>
+            </div>
+            <label class="checkbox-label">
+              <input type="checkbox" id="resize-lock-aspect" checked>
+              <span>锁定原始宽高比</span>
+            </label>
+          </div>
+
+          <!-- 按百分比模式 -->
+          <div id="resize-percent-controls" class="hidden">
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="resize-percent">缩放比例</label>
+                <span class="value-badge" id="resize-percent-value">100%</span>
+              </div>
+              <input type="range" id="resize-percent" min="10" max="200" step="5" value="100">
+              <div class="preset-chips">
+                <button type="button" class="chip-btn" data-percent="25">25%</button>
+                <button type="button" class="chip-btn" data-percent="50">50%</button>
+                <button type="button" class="chip-btn" data-percent="75">75%</button>
+                <button type="button" class="chip-btn" data-percent="100">100%</button>
+                <button type="button" class="chip-btn" data-percent="150">150%</button>
+                <button type="button" class="chip-btn" data-percent="200">200%</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-grid two-col" aria-live="polite">
+            <div class="stat-item">
+              <span class="stat-label">原始尺寸</span>
+              <strong class="stat-value" id="resize-orig-dim">-</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">目标尺寸</span>
+              <strong class="stat-value accent" id="resize-new-dim">-</strong>
+            </div>
+          </div>
+          <p class="meta-line" id="resize-file-size"></p>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary" id="resize-download" disabled>下载改尺寸图</button>
+            <button type="button" class="btn btn-secondary" id="resize-reupload">更换图片</button>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-title">尺寸调整预览</span>
+            <span class="status-tag" id="resize-status">就绪</span>
+          </div>
+          <div class="preview-stage checkerboard">
+            <img id="resize-preview-img" alt="改尺寸后图片预览">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. 格式互转 ==================== -->
+    <section class="tool-panel" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert">
+      <div class="panel-header">
+        <h2>格式互转</h2>
+        <p class="panel-desc">在 JPG、PNG、WebP 之间自由转换，JPG/WebP 支持调节导出质量。</p>
+      </div>
+
+      <div class="dropzone" id="convert-dropzone" tabindex="0" role="button" aria-label="上传图片进行格式转换">
+        <input type="file" id="convert-input" accept="image/*" hidden>
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="dropzone-title">拖拽图片到此处，或 <span>点击选择文件</span></p>
+        <p class="dropzone-hint">支持 JPG、PNG、WebP、BMP、GIF 等浏览器可解码的图片</p>
+      </div>
+
+      <div class="workspace hidden" id="convert-workspace">
+        <div class="controls-card">
+          <div class="control-group">
+            <label>目标格式</label>
+            <div class="segmented-control three-col" role="radiogroup" aria-label="选择目标格式">
+              <button type="button" class="seg-btn active" data-convert-format="image/jpeg">JPG</button>
+              <button type="button" class="seg-btn" data-convert-format="image/png">PNG</button>
+              <button type="button" class="seg-btn" data-convert-format="image/webp">WebP</button>
+            </div>
+          </div>
+
+          <div class="control-group" id="convert-quality-group">
+            <div class="control-label-row">
+              <label for="convert-quality">导出质量</label>
+              <span class="value-badge" id="convert-quality-value">90%</span>
+            </div>
+            <input type="range" id="convert-quality" min="10" max="100" step="1" value="90">
+            <div class="range-ticks">
+              <span>10</span>
+              <span>100</span>
+            </div>
+          </div>
+
+          <div class="control-group" id="convert-bg-group">
+            <label for="convert-bg-color">透明区域填充色（转 JPG 时生效）</label>
+            <div class="color-row">
+              <input type="color" id="convert-bg-color" value="#ffffff">
+              <span class="color-hex" id="convert-bg-hex">#ffffff</span>
+            </div>
+          </div>
+
+          <div class="stats-grid two-col" aria-live="polite">
+            <div class="stat-item">
+              <span class="stat-label">原始格式 / 大小</span>
+              <strong class="stat-value" id="convert-orig-info">-</strong>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">目标格式 / 大小</span>
+              <strong class="stat-value accent" id="convert-new-info">-</strong>
+            </div>
+          </div>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary" id="convert-download" disabled>下载转换结果</button>
+            <button type="button" class="btn btn-secondary" id="convert-reupload">更换图片</button>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-title">转换结果预览</span>
+            <span class="status-tag" id="convert-status">就绪</span>
+          </div>
+          <div class="preview-stage checkerboard">
+            <img id="convert-preview-img" alt="格式转换后图片预览">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. 拼长图 ==================== -->
+    <section class="tool-panel" id="panel-stitch" role="tabpanel" aria-labelledby="tab-stitch">
+      <div class="panel-header">
+        <h2>拼长图</h2>
+        <p class="panel-desc">上传多张图片，支持调整顺序、删除、切换纵向/横向拼接及设置图片间距。</p>
+      </div>
+
+      <div class="dropzone" id="stitch-dropzone" tabindex="0" role="button" aria-label="上传多张图片进行拼接">
+        <input type="file" id="stitch-input" accept="image/*" multiple hidden>
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="dropzone-title">拖拽多张图片到此处，或 <span>点击选择文件</span></p>
+        <p class="dropzone-hint">可一次选择多张，也可后续继续添加图片</p>
+      </div>
+
+      <div class="workspace hidden" id="stitch-workspace">
+        <div class="controls-card">
+          <div class="control-group">
+            <label>拼接方向</label>
+            <div class="segmented-control" role="radiogroup" aria-label="拼接方向">
+              <button type="button" class="seg-btn active" data-stitch-dir="vertical">纵向拼接（长图）</button>
+              <button type="button" class="seg-btn" data-stitch-dir="horizontal">横向拼接</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label for="stitch-fit">尺寸对齐方式</label>
+            <select id="stitch-fit">
+              <option value="fit" selected>自动等比对齐（统一宽/高，推荐）</option>
+              <option value="original">保持各自原尺寸居中对齐</option>
+            </select>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="stitch-gap">图片间距</label>
+              <span class="value-badge" id="stitch-gap-value">0 px</span>
+            </div>
+            <input type="range" id="stitch-gap" min="0" max="100" step="2" value="0">
+          </div>
+
+          <div class="control-group">
+            <label for="stitch-bg">背景颜色</label>
+            <div class="color-row">
+              <input type="color" id="stitch-bg" value="#ffffff">
+              <span class="color-hex" id="stitch-bg-hex">#ffffff</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label>已添加图片（<span id="stitch-count">0</span> 张）</label>
+              <div class="mini-actions">
+                <button type="button" class="link-btn" id="stitch-add-more">+ 继续添加</button>
+                <button type="button" class="link-btn danger" id="stitch-clear">清空</button>
+              </div>
+            </div>
+            <ul class="stitch-list" id="stitch-list" aria-label="待拼接图片列表"></ul>
+          </div>
+
+          <p class="meta-line" id="stitch-meta"></p>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary" id="stitch-download" disabled>下载拼图</button>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-title">拼图实时预览</span>
+            <span class="status-tag" id="stitch-status">就绪</span>
+          </div>
+          <div class="preview-stage checkerboard stitch-preview-stage">
+            <img id="stitch-preview-img" alt="拼接长图预览">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. 加水印 ==================== -->
+    <section class="tool-panel" id="panel-watermark" role="tabpanel" aria-labelledby="tab-watermark">
+      <div class="panel-header">
+        <h2>加水印</h2>
+        <p class="panel-desc">为图片添加文字水印，自由调节字号、透明度、颜色及九宫格或平铺位置。</p>
+      </div>
+
+      <div class="dropzone" id="watermark-dropzone" tabindex="0" role="button" aria-label="上传图片添加水印">
+        <input type="file" id="watermark-input" accept="image/*" hidden>
+        <div class="dropzone-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+        </div>
+        <p class="dropzone-title">拖拽图片到此处，或 <span>点击选择文件</span></p>
+        <p class="dropzone-hint">支持自定义文字、透明度、九宫格定位与全图斜向平铺</p>
+      </div>
+
+      <div class="workspace hidden" id="watermark-workspace">
+        <div class="controls-card">
+          <div class="control-group">
+            <label for="wm-text">水印文字</label>
+            <input type="text" id="wm-text" value="仅供预览 · 请勿外传" placeholder="请输入水印文字" maxlength="80">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="wm-size">字号大小</label>
+              <span class="value-badge" id="wm-size-value">36 px</span>
+            </div>
+            <input type="range" id="wm-size" min="12" max="120" step="2" value="36">
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label for="wm-opacity">透明度</label>
+              <span class="value-badge" id="wm-opacity-value">45%</span>
+            </div>
+            <input type="range" id="wm-opacity" min="5" max="100" step="1" value="45">
+          </div>
+
+          <div class="control-group">
+            <label for="wm-color">文字颜色</label>
+            <div class="color-row">
+              <input type="color" id="wm-color" value="#ffffff">
+              <span class="color-hex" id="wm-color-hex">#ffffff</span>
+              <div class="color-presets" aria-label="快捷颜色">
+                <button type="button" class="swatch" data-wm-color="#ffffff" style="background:#ffffff" title="白色"></button>
+                <button type="button" class="swatch" data-wm-color="#000000" style="background:#000000" title="黑色"></button>
+                <button type="button" class="swatch" data-wm-color="#ef4444" style="background:#ef4444" title="红色"></button>
+                <button type="button" class="swatch" data-wm-color="#f59e0b" style="background:#f59e0b" title="橙色"></button>
+                <button type="button" class="swatch" data-wm-color="#2563eb" style="background:#2563eb" title="蓝色"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>水印位置</label>
+            <div class="wm-position-wrap">
+              <div class="nine-grid" id="wm-nine-grid" role="radiogroup" aria-label="九宫格位置">
+                <button type="button" class="grid-pos-btn" data-wm-pos="top-left" title="左上">↖</button>
+                <button type="button" class="grid-pos-btn" data-wm-pos="top-center" title="上中">↑</button>
+                <button type="button" class="grid-pos-btn" data-wm-pos="top-right" title="右上">↗</button>
+                <button type="button" class="grid-pos-btn" data-wm-pos="middle-left" title="左中">←</button>
+                <button type="button" class="grid-pos-btn" data-wm-pos="center" title="居中">●</button>
+                <button type="button" class="grid-pos-btn" data-wm-pos="middle-right" title="右中">→</button>
+                <button type="button" class="grid-pos-btn" data-wm-pos="bottom-left" title="左下">↙</button>
+                <button type="button" class="grid-pos-btn" data-wm-pos="bottom-center" title="下中">↓</button>
+                <button type="button" class="grid-pos-btn active" data-wm-pos="bottom-right" title="右下">↘</button>
+              </div>
+              <button type="button" class="tile-btn" id="wm-tile-btn" data-wm-pos="tile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="3" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="3" width="7" height="7"></rect>
+                  <rect x="14" y="14" width="7" height="7"></rect>
+                  <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+                <span>全图平铺</span>
+              </button>
+            </div>
+          </div>
+
+          <p class="meta-line" id="wm-meta"></p>
+
+          <div class="action-bar">
+            <button type="button" class="btn btn-primary" id="watermark-download" disabled>下载水印图</button>
+            <button type="button" class="btn btn-secondary" id="watermark-reupload">更换图片</button>
+          </div>
+        </div>
+
+        <div class="preview-card">
+          <div class="preview-header">
+            <span class="preview-title">水印实时预览</span>
+            <span class="status-tag" id="watermark-status">就绪</span>
+          </div>
+          <div class="preview-stage checkerboard">
+            <img id="watermark-preview-img" alt="添加水印后图片预览">
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 轻提示容器 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 页面底部 -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>纯本地处理，图片不会上传。</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
